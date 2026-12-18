@@ -3,7 +3,7 @@
 #
 # **Two networks to choose from** (first code cell, `NETWORK`): `long16` (trained on 128 px images, mostly small drift) and `final256` (trained on 256 px images with realistic drift). Each figure shows the chosen network beside best classical. On the reserved simulated scoring scenes: `long16` 0.090 rad against best classical 0.157 (128 px, small drift, 16 pairs); `final256` 0.064 against 0.091 (256 px, realistic drift).
 #
-# **The accept / acquire more / invalid rule** is in the last part, with an acceptable error you choose. Per-pixel error bars are not shown.
+# **The accept / acquire more / invalid rule** is in the last part, with an acceptable error you choose. **Per-pixel error bars** (a confidence overlay) are in Part 1, for `long16`.
 #
 # **What is shown.** A neural network (`series2`, width 16, about 0.93 M parameters; the one chosen in `NETWORK`) takes 2-16 noisy, drifting off-axis hologram pairs (specimen image + reference image) and returns one clean phase map.
 # Beside it is our best classical workflow (no learning) on the same images. Part 1 uses simulated holograms, where the true phase is known. Part 2 uses real holograms of a magnetite particle, where it is not.
@@ -67,6 +67,34 @@ for n in (2, 4, 8, 12, 16):
     print(f"  {n:2d} pairs: network {e['network']:.3f}, best classical {e['classical']:.3f} rad")
 
 # %% [markdown]
+# **Gradient errors.** The fields come from the phase gradient, so its error matters too (rad per pixel, same scene):
+
+# %%
+for n in (16, 4):
+    g = {k: M.errors(v, s.truth)[1] for k, v in res[n][0].items()}
+    print(f"  {n:2d} pairs: network {g['network']:.4f}, best classical {g['classical']:.4f} rad/px")
+
+# %% [markdown]
+# ### Confidence overlay: an error bar for every pixel
+# A small extra network (the "confidence head", `demo/confidence.py`) reads the frozen `long16` network's last features and predicts, for every pixel, how large its error may be:
+# the half width of a 95 % interval. It was trained for `long16` only, on separate simulated scenes (`demo/train_confidence.py`). Left: the network's map. Middle: its predicted 95 % error bar.
+# Right: its actual error against the truth. Where the right panel is brighter than the middle one, the error bar was too small; in about 95 % of pixels it should not be.
+
+# %%
+if NETWORK != "long16":
+    print("The confidence head exists for long16 only: set NETWORK = \"long16\" in the first code cell to see this part.")
+else:
+    ph, sig, err, inside = L.confidence(net, s, 16)
+    fig, ax = plt.subplots(1, 3, figsize=(13, 4.4), constrained_layout=True)
+    im0 = ax[0].imshow(ph - ref, cmap=CMAP_PHASE, vmin=lo, vmax=hi); ax[0].set_title("network, 16 pairs (rad)")
+    top = float(np.quantile(np.r_[sig.ravel(), err.ravel()], 0.99))
+    im1 = ax[1].imshow(sig, cmap="magma", vmin=0, vmax=top); ax[1].set_title("predicted 95 % error bar (rad)")
+    ax[2].imshow(err, cmap="magma", vmin=0, vmax=top); ax[2].set_title("actual |error| (rad)")
+    for a in ax: a.axis("off")
+    fig.colorbar(im0, ax=ax[0], shrink=0.8); fig.colorbar(im1, ax=ax[1:], shrink=0.8); plt.show()
+    print(f"pixels whose actual error is inside the predicted 95 % error bar: {100 * inside:.1f} % (target 95 %; one scene, so it varies)")
+
+# %% [markdown]
 # ## Part 2: real holograms of a magnetite particle
 # Real data have no known truth. The same region and settings as the project's overlay picture: images 0-7 (8 pairs), a 416 x 416 px region around the particle run through
 # the network in one pass, the inner 384 x 384 px kept (the network has an edge band of about 10 px). Best classical runs on the same images with its search band scaled to the region size.
@@ -106,7 +134,7 @@ else:
 # a method that is biased the same way on every image would not show up in it. Small differences between the two numbers mean "about equal", not "better".
 # These numbers are for this one 384 px region and differ from the summary's (0.049 against 0.053), which are means over 20 smaller crops of the same field.
 #
-# **Not in this notebook:** the per-pixel error bars and any magnetic field (see the top).
+# **Not in this notebook:** per-pixel error bars on the real data, and any magnetic field (see the top).
 
 
 # %% [markdown]
@@ -120,6 +148,10 @@ TOLERANCE = 0.03     # rad: try 0.01 (strict, needs more images) or 0.1 (loose, 
 for q in L.stopping(s, TOLERANCE):
     print(f"{q.n:2d} pairs: value {q.value:+.3f} rad, 95 % range [{q.lo:+.3f}, {q.hi:+.3f}], P(error <= {TOLERANCE} rad) = {100 * q.prob:3.0f} %  -> {q.action}")
 print(f"true value {s.value:+.3f} rad; error of the last value {abs(q.value - s.value):.3f} rad")
+print(f"frames used: {2 * q.n} (object + reference images), against a fixed series of 32")
+k = L.rule_summary()
+print(f"on its 1,024 calibration scenes (tolerance 0.03 rad): accepts {100 * k['accepted']:.1f} %, of those {100 * k['wrong']:.1f} % wrong; "
+      f"stops after {k['pairs']:.1f} pairs on average = {2 * k['pairs']:.0f} frames, against 32 for a fixed series of 16 pairs")
 
 # %%
 print(f"notebook ran in {time.time() - T0:.0f} s")

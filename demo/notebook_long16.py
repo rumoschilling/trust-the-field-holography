@@ -95,3 +95,20 @@ def stopping(s, tol=0.03):
         _, seen = D.look("network+classical", M.first(s, n), s.side, run); q = d.step(seen); out.append(q)
         if q.done: break
     return out
+
+
+def confidence(net, s, n=16):
+    """Per-pixel 95 % error bar of long16 on the first n pairs of scene s, from the small confidence head trained for long16 (demo/weights/confidence_long16.json,
+    demo/train_confidence.py). -> phase (aligned to the truth), sigma (95 % half width, rad), |error| (rad), share of pixels (outer 8 px left out) with |error| <= sigma"""
+    from demo import confidence as C
+    head = C.load(ROOT / "demo/weights/confidence_long16.json")
+    r = C.run_batch(M.first(s, n)[None], s.side[None], net=net, head=head)[0]
+    ph = M.align(r.phase, s.truth); err = np.abs(np.angle(np.exp(1j * (ph - s.truth)))); ok = rim_mask(len(err))
+    return ph, r.sigma, err, float((err <= r.sigma)[ok].mean())
+
+
+def rule_summary():
+    """The stopping rule's numbers on its 1,024 calibration scenes (demo/decide.json, 'network final + classical')"""
+    import json
+    d = json.loads((ROOT / "demo/decide.json").read_text())["network final + classical"]["on_calibration"]
+    return dict(accepted=d["accepted"] / 1024, wrong=d["wrong"] / max(d["accepted"], 1), pairs=d["mean_pairs"])
