@@ -1,6 +1,6 @@
 # Trust the field: one clean phase map from many noisy, drifting holograms
 
-Off-axis electron holography, problem 3.20 of the ML for Microscopy Hackathon 3 (Bonn, December 2026).
+Off-axis electron holography, problem 3.20 of the ML for Microscopy Hackathon 3 (Bonn / Jülich, December 2026).
 A small network (0.93 million parameters) takes a series of noisy hologram pairs (specimen and reference images, the specimen drifting between them) and returns one phase map, a measured phase difference with a 95 % range, and a verdict: accept, take more images, or invalid. It was trained only on simulated holograms.
 
 ![Method](pictures/slide_method.png)
