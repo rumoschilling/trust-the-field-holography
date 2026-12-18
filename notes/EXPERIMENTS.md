@@ -28,7 +28,7 @@ All numbers: rms phase error in rad on simulated scenes unless said otherwise; o
 - **Comparing against the wrong numbers.** An early, untuned "best classical" on other scenes made the network look better than it was. Compare only on the same scenes, paired scene by scene.
 - **Error bars too narrow with a bad reference image**: the network's "95 %" range held the truth only 84 % of the time there (fine, rather too wide, with a good reference).
 - **Real-data referee**: we judge real results against the average of images the method did not see. For consecutive images this referee fails its own noise test (it sees 1.2 × the expected noise), because neighbouring images share errors. Images spread over the series pass it. Use spread-out held-out images.
-- **Sign of the phase on real data**: our maps come out with the particle's phase going down; physically it should go up. We flip it for display only; not confirmed by a physicist.
+- **Sign of the phase on real data**: a specimen raises the phase (positive mean inner potential), but our maps come out with the opposite sign convention (sideband choice). The notebook flips the sign for display; check the sign convention when comparing with other software.
 - **Neighbouring crops of one image are not independent**: intervals from 20 crops of one field of view are too narrow.
 
 ## Where classical is still better or equal

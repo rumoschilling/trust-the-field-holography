@@ -10,4 +10,4 @@
 6. **Calibrate the stopping rule for other tolerances** and on fresh scenes (now fitted in-sample at 0.03 rad only), and fix the too-narrow error bars with bad references.
 7. **Magnetic and electric parts separately.** With series at two magnetisations (or the specimen turned over), half the difference is magnetic, the mean electrostatic. Not done yet.
 
-Open questions for physicists: the true sign of the magnetite phase in our display; typical drift jumps (size, how often); fringe drift on other microscopes.
+Open questions for physicists: typical drift jumps (size, how often); fringe drift on other microscopes.
