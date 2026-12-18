@@ -73,7 +73,7 @@ for n in (2, 4, 8, 12, 16):
 # The check: each map minus the plain average of the 22 pairs that neither method saw (drift moved back). That average is itself noisy, so a second number removes its noise
 # (product of the differences to two independent halves of the 22 pairs).
 #
-# **Sign (display only, an assumption for the physicist to confirm):** the maps come out with the particle's phase going down; physically it should go up (positive mean inner potential), so the shown maps are multiplied by -1.
+# **Sign (display only):** a specimen raises the phase (positive mean inner potential), but our maps come out with the opposite sign convention (which of the two sidebands is used decides the sign), so the shown maps are multiplied by -1.
 
 # %%
 if not L.data_present():

@@ -19,7 +19,7 @@ SIM_FIRST, SIM_KIND, SIM_MIN_VALUE = 2_610_000, "particles", 0.3
 # Real region (as in overlay_final.py)
 CENTRE, N_PAIRS, SHOW, MARGIN = (600, 600), 8, 384, 16
 RUN = SHOW + 2 * MARGIN
-SIGN = -1        # DISPLAY ONLY: maps come out with the particle's phase going down; physically it goes up (positive inner potential). Assumption, to be confirmed by a physicist.
+SIGN = -1        # DISPLAY ONLY: a specimen raises the phase (positive mean inner potential); our maps use the opposite sign convention (sideband choice).
 PIXEL_NM = 3 * 0.1452267
 
 
