@@ -82,3 +82,16 @@ def real(net):
         res[k] = dict(shown=SIGN * (d[k] - np.median(d[k][film & ~turn])), diff=SIGN * diff, rms=float(np.sqrt((diff[ok] ** 2).mean())),
                       rms_clean=float(np.sqrt(max((d1 * d2)[ok].mean(), 0))), fault_share=float((turn & ok).sum() / ok.sum()))
     return res
+
+
+def stopping(s, tol=0.03):
+    """The stopping rule on scene s, pair by pair, with acceptable error tol (rad). Uses the calibrated rule "network final + classical" (demo/decide.json):
+    network final256, checked against best classical. -> list of Decision (demo/decide.py), the last one final"""
+    from demo import decide as D
+    net = M.network(str(NETWORKS["final256"]), "fix")
+    run = lambda method, stack, side: M.network_batch(stack[None], side[None], net=net)[0] if method == "network" else M.run(method, stack, side)
+    d, out = D.Decider("network+classical", model="final", tol=tol), []
+    for n in range(2, M.MAX_PAIRS + 1):
+        _, seen = D.look("network+classical", M.first(s, n), s.side, run); q = d.step(seen); out.append(q)
+        if q.done: break
+    return out
