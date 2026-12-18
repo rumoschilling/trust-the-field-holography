@@ -2,9 +2,10 @@
 # # Trust the field: one phase map from many noisy holograms
 #
 # **Two networks to choose from** (first code cell, `NETWORK`): `long16` (trained on 128 px images, mostly small drift) and `final256` (trained on 256 px images with realistic drift). Each figure shows the chosen network beside best classical. On the reserved simulated scoring scenes: `long16` 0.090 rad against best classical 0.157 (128 px, small drift, 16 pairs); `final256` 0.064 against 0.091 (256 px, realistic drift).
-# **The accept / take more images / invalid rule** is in the last part, with an acceptable error you choose. Per-pixel error bars are not shown.
 #
-# **What is shown.** A neural network (`series2`, width 16, file `models/long16.pt`) takes 2-16 noisy, drifting off-axis hologram pairs (specimen image + reference image) and returns one clean phase map.
+# **The accept / acquire more / invalid rule** is in the last part, with an acceptable error you choose. Per-pixel error bars are not shown.
+#
+# **What is shown.** A neural network (`series2`, width 16, about 0.93 M parameters; the one chosen in `NETWORK`) takes 2-16 noisy, drifting off-axis hologram pairs (specimen image + reference image) and returns one clean phase map.
 # Beside it is our best classical workflow (no learning) on the same images. Part 1 uses simulated holograms, where the true phase is known. Part 2 uses real holograms of a magnetite particle, where it is not.
 #
 # **The phase map is the TOTAL phase** (electrostatic + magnetic). No magnetic field is claimed here: separating the two needs a second series with reversed magnetisation
@@ -77,7 +78,7 @@ for n in (2, 4, 8, 12, 16):
 # %%
 if not L.data_present():
     print("The magnetite data are not here (data/magnetite/stack_obj_minus.dm4, stack_ref_minus.dm4).\n"
-          "Get them with:  python download_data.py   (from the repository folder; about 12 GB from Zenodo, into data/), then run this notebook again.")
+          "Get them with:  python -m benchmark.real --download   (from the repository folder; 3.4 GB from Zenodo, into data/magnetite/), then run this notebook again.")
     real = None
 else:
     real = L.real(net)
@@ -103,19 +104,22 @@ else:
 # %% [markdown]
 # **How to read Part 2.** This is one particle, one group of 8 pairs, one network training run. A difference to the average of unseen pairs is not an error against a truth:
 # a method that is biased the same way on every image would not show up in it. Small differences between the two numbers mean "about equal", not "better".
+# These numbers are for this one 384 px region and differ from the summary's (0.049 against 0.053), which are means over 20 smaller crops of the same field.
 #
 # **Not in this notebook:** the per-pixel error bars and any magnetic field (see the top).
 
-# %%
-print(f"notebook ran in {time.time() - T0:.0f} s")
 
 # %% [markdown]
 # ## Part 3: when to stop recording: choose how much error is acceptable
 # Images arrive pair by pair. After each pair the rule says **accept** (the measured value, the phase difference between the two regions, is within `TOLERANCE` of the truth with about 95 % probability), **acquire more**, or **invalid** (more images will not get there).
 # It uses the 256 px network checked against best classical, on the simulated scene of Part 1. Its numbers were fitted on 1,024 simulated calibration scenes at 0.03 rad; other tolerances keep the same confidence level but were not calibrated separately.
+# On this scene the range grows again after 4 pairs: the rule also checks the network against best classical, and best classical gets worse here with more pairs (see Part 1). So the rule never becomes sure enough at 0.03 rad, although the value is close to the truth from 6 pairs on.
 
 # %%
 TOLERANCE = 0.03     # rad: try 0.01 (strict, needs more images) or 0.1 (loose, stops early)
 for q in L.stopping(s, TOLERANCE):
     print(f"{q.n:2d} pairs: value {q.value:+.3f} rad, 95 % range [{q.lo:+.3f}, {q.hi:+.3f}], P(error <= {TOLERANCE} rad) = {100 * q.prob:3.0f} %  -> {q.action}")
 print(f"true value {s.value:+.3f} rad; error of the last value {abs(q.value - s.value):.3f} rad")
+
+# %%
+print(f"notebook ran in {time.time() - T0:.0f} s")
