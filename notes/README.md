@@ -5,6 +5,7 @@ Read these before you start, so you don't repeat our mistakes.
 | File | What is in it |
 |---|---|
 | [EXPERIMENTS.md](EXPERIMENTS.md) | what we tried, with numbers: what worked, what did not, and the pitfalls we fell into |
+| [DESIGN-CHOICES.md](DESIGN-CHOICES.md) | why the method looks the way it does: the reasons behind each part |
 | [NEXT-STEPS.md](NEXT-STEPS.md) | the most promising directions, and open questions |
 | [../REPORT.md](../REPORT.md) | the full write-up: simulator, method, results, limits |
 | [../ARCHITECTURE-DETAILS.md](../ARCHITECTURE-DETAILS.md) | the network part by part, and the loss |
