@@ -27,6 +27,7 @@ Simulated scoring scenes were set aside and used **once**, after the networks we
 **Where classical is better:** small faint details (the network keeps 46 % of a small 0.5 rad feature's height, classical 72 %) and smooth fields beside thick specimens. Full write-up, with what went wrong and how we found it: [`REPORT.md`](REPORT.md).
 
 ## Contents
+- `notes/`: **start here if you want to continue the project**: what we tried, what did not work, pitfalls, next steps.
 - `holosim/`: the hologram simulator with known truth (see its README); `trustnet_size/`: the GPU simulator, the network (`series2.py`, `size256.py`) and its training (`train.py`).
 - `trustnet/classical.py`: the classical workflows (best classical, published default, starter filter).
 - `final/`: the fixed image sets and the metrics used for every number above.
