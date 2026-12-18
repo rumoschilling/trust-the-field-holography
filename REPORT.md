@@ -60,7 +60,7 @@ On the scoring scenes the network has **43 % [39, 46] less error than best class
 
 **Two networks.** `long16` was trained on 128 px images with mostly small drift; the second network on 256 px images with the realistic drift our microscopist suggested (about 2 px per image). Which one counts where was fixed before scoring: the second network halves the error of `long16` on large drifting images (0.064 against 0.142) and is 28-31 % better than classical there, but it is worse than `long16` on small, nearly still images (0.113 against 0.090). Both are equal on the real particle. One network trained on both is the obvious next step.
 
-\* No truth exists: we compare with the average of 22 further pairs that no method has seen. One particle, looked at while repairing the simulator: **equal**, not better.
+\* No truth exists: we compare with the average of 22 further pairs that no method has seen. One particle, which we looked at while repairing the simulator: **slightly better** (0.048 against 0.053), not clearly better.
 
 § Our copy of the starter's reconstruction (one aperture, no drift correction). The starter's own code unchanged scores worse (0.70 rad on the simulated scenes), so we report the stronger copy.
 
@@ -86,7 +86,7 @@ After every new pair a rule decides from the network's own spread, the number of
 - **Physics not simulated:** Fresnel fringes, diffraction contrast, beam damage, charging.
 
 ## 8. Conclusion
-A proof of concept: a small network trained only on simulated holograms can compete with the classical workflow. While it already wins on the simulator, the sim-to-real gap exists so on real data it is equal or better only in places (better at the GaAs wire edge). Further exploration could show whether improvement to both simulator and model, it could perhaps be made clearly better. We also provided the overlay asked for in the challenge
+A proof of concept: a small network trained only on simulated holograms can compete with the classical workflow. While it already wins on the simulator, the sim-to-real gap exists so on the real data we have it is only slightly better. Further exploration could show whether improvement to both simulator and model, it could perhaps be made clearly better. We also provided the overlay asked for in the challenge
 ## Try it
 Notebook: notebooks/trust_the_field_long16.ipynb (network `long16`, the one for small images). It runs on a laptop CPU: one simulated scene and the real magnetite region, network beside best classical.
 

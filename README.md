@@ -16,7 +16,7 @@ Simulated scoring scenes were set aside and used **once**, after the networks we
 | real magnetite particle, 8 pairs‡ | 0.048 | 0.053 | – | – |
 
 - **Simulation:** 43 % less error than best classical (16 pairs, 95 % interval 39-46 %), 36 % at 4 pairs; better in about 90 % of the scenes. 61-64 % less than the starter, better in every scene.
-- **Real data:** equal on the magnetite particle. On a GaAs nanowire we never looked at before, about 20 % lower error at the wire's edge, equal inside, classical slightly better in empty space.
+- **Real data:** slightly better on the magnetite particle (0.048 against 0.053), one particle only. On a GaAs nanowire we never looked at before, about 20 % lower error at the wire's edge, equal inside, classical slightly better in empty space.
 - **Trust:** besides the map, the network gives a measured phase difference with a 95 % range and a verdict (accept / take more images / invalid). On simulated calibration scenes it accepts 24 % of the series, of which 2 % are wrong; classical alone accepts 1 %.
 
 <p style="font-size:8pt; line-height:1.2; color:#444">* Our strongest workflow from published ingredients (joint drift, noise-adapted filter, smoothed reference), tuned on its own scenes, given the best setting for each kind of drift.<br>† A second network trained on 256 px images with realistic drift; the other rows use the 128 px network <code>long16</code>. It halves <code>long16</code>'s error on large drifting images but is worse on small, nearly still ones.<br>‡ No truth: compared with the average of 22 further pairs no method saw.</p>
