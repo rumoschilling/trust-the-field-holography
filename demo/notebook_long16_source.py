@@ -79,6 +79,7 @@ for n in (16, 4):
 # A small extra network (the "confidence head", `demo/confidence.py`) reads the frozen `long16` network's last features and predicts, for every pixel, how large its error may be:
 # the half width of a 95 % interval. It was trained for `long16` only, on separate simulated scenes (`demo/train_confidence.py`). Left: the network's map. Middle: its predicted 95 % error bar.
 # Right: its actual error against the truth. Where the right panel is brighter than the middle one, the error bar was too small; in about 95 % of pixels it should not be.
+# Checked on 300 fresh simulated scenes it never saw: 94.2 % [93.3, 95.0] of pixels lie inside their 95 % error bar (slightly too narrow), 66.9 % inside the 68 % one; it finds the pixels with an error above 0.1 rad with an AUC of 0.90 (simple per-scene guesses: 0.83).
 
 # %%
 if NETWORK != "long16":
